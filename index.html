@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hex Converter - Konversi Hexadecimal Realtime</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen p-4">
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-exchange-alt text-blue-500 mr-3"></i>
+                Hex Converter - Realtime
+            </h1>
+            <p class="text-gray-600">Konversi dua arah realtime antara Hexadecimal dan Text</p>
+        </div>
+
+        <!-- Byte Configuration -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-cog text-blue-500 mr-2"></i>
+                Pengaturan Kapasitas
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Byte Settings -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-database text-blue-500 mr-2"></i>
+                        Maksimal Bytes
+                    </label>
+                    <div class="flex items-center space-x-4">
+                        <input 
+                            type="range" 
+                            id="byteSlider" 
+                            min="1" 
+                            max="64" 
+                            value="16"
+                            class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                        >
+                        <div class="flex items-center space-x-2">
+                            <input 
+                                type="number" 
+                                id="byteInput" 
+                                min="1" 
+                                max="64" 
+                                value="16"
+                                class="w-20 px-3 py-2 border border-gray-300 rounded-lg text-center font-mono"
+                            >
+                            <span class="text-gray-600 font-medium">bytes</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-500 mt-1">
+                        <span>1 byte</span>
+                        <span>32 bytes</span>
+                        <span>64 bytes</span>
+                    </div>
+                </div>
+
+                <!-- Quick Presets -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-bolt text-orange-500 mr-2"></i>
+                        Preset Cepat
+                    </label>
+                    <div class="flex flex-wrap gap-2">
+                        <button data-bytes="8" class="byte-preset px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors">
+                            8 bytes
+                        </button>
+                        <button data-bytes="16" class="byte-preset px-3 py-2 bg-blue-100 hover:bg-blue-200 rounded-lg text-sm transition-colors">
+                            16 bytes
+                        </button>
+                        <button data-bytes="32" class="byte-preset px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors">
+                            32 bytes
+                        </button>
+                        <button data-bytes="48" class="byte-preset px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors">
+                            48 bytes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Container -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+            <!-- Converter Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Hex Input -->
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="block text-sm font-medium text-gray-700">
+                            <i class="fas fa-code text-purple-500 mr-2"></i>
+                            Hexadecimal
+                        </label>
+                        <span class="text-xs text-gray-500" id="hexMaxLengthInfo">Maks: 32 karakter</span>
+                    </div>
+                    <div class="relative">
+                        <textarea 
+                            id="hexInput" 
+                            rows="6"
+                            class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-mono text-sm resize-none"
+                            placeholder="Masukkan data hexadecimal (contoh: 48656C6C6F)"
+                        ></textarea>
+                        <div class="absolute bottom-3 right-3 flex space-x-2">
+                            <button id="clearHex" class="text-gray-400 hover:text-gray-600 transition-colors" title="Clear">
+                                <i class="fas fa-times-circle"></i>
+                            </button>
+                            <button id="pasteHex" class="text-gray-400 hover:text-gray-600 transition-colors" title="Paste">
+                                <i class="fas fa-paste"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-xs text-gray-500 flex items-center">
+                        <i class="fas fa-info-circle text-blue-500 mr-1"></i>
+                        <span>Ketik di sini untuk konversi realtime ke Text</span>
+                    </div>
+                </div>
+
+                <!-- Text Input -->
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="block text-sm font-medium text-gray-700">
+                            <i class="fas fa-font text-green-500 mr-2"></i>
+                            Text / Decimal
+                        </label>
+                        <span class="text-xs text-gray-500" id="textMaxLengthInfo">Maks: 16 karakter</span>
+                    </div>
+                    <div class="relative">
+                        <textarea 
+                            id="textInput" 
+                            rows="6"
+                            class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+                            placeholder="Masukkan text atau angka (contoh: Hello atau 5000)"
+                        ></textarea>
+                        <div class="absolute bottom-3 right-3 flex space-x-2">
+                            <button id="clearText" class="text-gray-400 hover:text-gray-600 transition-colors" title="Clear">
+                                <i class="fas fa-times-circle"></i>
+                            </button>
+                            <button id="pasteText" class="text-gray-400 hover:text-gray-600 transition-colors" title="Paste">
+                                <i class="fas fa-paste"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-xs text-gray-500 flex items-center">
+                        <i class="fas fa-info-circle text-green-500 mr-1"></i>
+                        <span>Ketik di sini untuk konversi realtime ke Hex</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manual Conversion Buttons -->
+            <div class="flex flex-col sm:flex-row justify-center gap-4 mt-6 border-t pt-6">
+                <button id="hexToText" class="px-6 py-3 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-lg font-medium hover:from-purple-600 hover:to-indigo-700 transition-all shadow-md flex items-center justify-center">
+                    <i class="fas fa-arrow-right mr-2"></i>
+                    Hex → Text
+                </button>
+                <button id="textToHex" class="px-6 py-3 bg-gradient-to-r from-green-500 to-teal-600 text-white rounded-lg font-medium hover:from-green-600 hover:to-teal-700 transition-all shadow-md flex items-center justify-center">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Text → Hex
+                </button>
+                <button id="swapConversion" class="px-6 py-3 bg-gradient-to-r from-gray-500 to-gray-600 text-white rounded-lg font-medium hover:from-gray-600 hover:to-gray-700 transition-all shadow-md flex items-center justify-center">
+                    <i class="fas fa-sync-alt mr-2"></i>
+                    Swap
+                </button>
+            </div>
+        </div>
+
+        <!-- Capacity Indicator -->
+        <div class="bg-white rounded-2xl shadow-xl p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-chart-bar text-blue-500 mr-2"></i>
+                Indikator Kapasitas
+            </h2>
+            
+            <!-- Progress Bar -->
+            <div class="mb-4">
+                <div class="flex justify-between text-sm text-gray-600 mb-2">
+                    <span>Kapasitas Terpakai</span>
+                    <span id="percentage">0%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-4">
+                    <div id="progressBar" class="h-4 rounded-full transition-all duration-500"></div>
+                </div>
+            </div>
+
+            <!-- Status Info -->
+            <div id="statusInfo" class="p-4 rounded-lg mb-4 transition-all duration-300">
+                <div class="flex items-center">
+                    <i id="statusIcon" class="fas fa-info-circle text-lg mr-3"></i>
+                    <div>
+                        <h3 id="statusTitle" class="font-semibold"></h3>
+                        <p id="statusMessage" class="text-sm opacity-90"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Capacity Details -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <div class="text-2xl font-bold text-blue-600" id="currentLength">0</div>
+                    <div class="text-sm text-blue-800">Karakter Terpakai</div>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg">
+                    <div class="text-2xl font-bold text-green-600" id="maxHexLength">32</div>
+                    <div class="text-sm text-green-800">Maksimal Hex</div>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg">
+                    <div class="text-2xl font-bold text-purple-600" id="maxTextLength">16</div>
+                    <div class="text-sm text-purple-800">Maksimal Text</div>
+                </div>
+                <div class="bg-orange-50 p-4 rounded-lg">
+                    <div class="text-2xl font-bold text-orange-600" id="currentBytes">16</div>
+                    <div class="text-sm text-orange-800">Bytes Aktif</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Panel -->
+        <div class="mt-8 bg-yellow-50 border border-yellow-200 rounded-xl p-6">
+            <h3 class="font-bold text-yellow-800 mb-2 flex items-center">
+                <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>
+                Informasi Penting
+            </h3>
+            <ul class="text-yellow-700 text-sm space-y-1">
+                <li>• <strong>1 Byte = 2 karakter Hexadecimal</strong> = 1 karakter Text</li>
+                <li>• Hexadecimal hanya boleh berisi karakter 0-9 dan A-F</li>
+                <li>• <strong>Konversi Realtime:</strong> Ketik di salah satu kolom, kolom lain akan otomatis terkonversi</li>
+                <li>• Atur kapasitas maksimal sesuai kebutuhan kartu Anda</li>
+                <li>• Indikator warna: <span class="text-green-600 font-medium">Hijau</span> (0-75%), 
+                    <span class="text-orange-500 font-medium">Oranye</span> (75-99%), 
+                    <span class="text-red-600 font-medium">Merah</span> (100%+)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        let MAX_BYTES = 16;
+        let MAX_HEX_LENGTH = MAX_BYTES * 2; // 2 hex chars per byte
+        let MAX_TEXT_LENGTH = MAX_BYTES;    // 1 text char per byte
+        let lastHexValue = '';
+        let lastTextValue = '';
+
+        // Elements
+        const hexInput = document.getElementById('hexInput');
+        const textInput = document.getElementById('textInput');
+        const hexToTextBtn = document.getElementById('hexToText');
+        const textToHexBtn = document.getElementById('textToHex');
+        const swapConversionBtn = document.getElementById('swapConversion');
+        const clearHexBtn = document.getElementById('clearHex');
+        const clearTextBtn = document.getElementById('clearText');
+        const pasteHexBtn = document.getElementById('pasteHex');
+        const pasteTextBtn = document.getElementById('pasteText');
+        
+        // Configuration elements
+        const byteSlider = document.getElementById('byteSlider');
+        const byteInput = document.getElementById('byteInput');
+        const bytePresets = document.querySelectorAll('.byte-preset');
+        const hexMaxLengthInfo = document.getElementById('hexMaxLengthInfo');
+        const textMaxLengthInfo = document.getElementById('textMaxLengthInfo');
+        
+        // Capacity indicator elements
+        const progressBar = document.getElementById('progressBar');
+        const percentage = document.getElementById('percentage');
+        const statusInfo = document.getElementById('statusInfo');
+        const statusIcon = document.getElementById('statusIcon');
+        const statusTitle = document.getElementById('statusTitle');
+        const statusMessage = document.getElementById('statusMessage');
+        const currentLength = document.getElementById('currentLength');
+        const maxHexLength = document.getElementById('maxHexLength');
+        const maxTextLength = document.getElementById('maxTextLength');
+        const currentBytes = document.getElementById('currentBytes');
+
+        // Update configuration based on byte settings
+        function updateByteConfiguration(bytes) {
+            MAX_BYTES = parseInt(bytes);
+            MAX_HEX_LENGTH = MAX_BYTES * 2;
+            MAX_TEXT_LENGTH = MAX_BYTES;
+            
+            // Update UI elements
+            byteSlider.value = MAX_BYTES;
+            byteInput.value = MAX_BYTES;
+            maxHexLength.textContent = MAX_HEX_LENGTH;
+            maxTextLength.textContent = MAX_TEXT_LENGTH;
+            currentBytes.textContent = MAX_BYTES;
+            hexMaxLengthInfo.textContent = `Maks: ${MAX_HEX_LENGTH} karakter`;
+            textMaxLengthInfo.textContent = `Maks: ${MAX_TEXT_LENGTH} karakter`;
+            
+            // Update placeholders
+            hexInput.placeholder = `Masukkan data hexadecimal (maks: ${MAX_HEX_LENGTH} karakter)`;
+            textInput.placeholder = `Masukkan text atau angka (maks: ${MAX_TEXT_LENGTH} karakter)`;
+            
+            // Update preset buttons
+            bytePresets.forEach(btn => {
+                const btnBytes = parseInt(btn.dataset.bytes);
+                if (btnBytes === MAX_BYTES) {
+                    btn.classList.remove('bg-gray-100', 'hover:bg-gray-200');
+                    btn.classList.add('bg-blue-100', 'hover:bg-blue-200');
+                } else {
+                    btn.classList.remove('bg-blue-100', 'hover:bg-blue-200');
+                    btn.classList.add('bg-gray-100', 'hover:bg-gray-200');
+                }
+            });
+            
+            // Truncate current inputs if they exceed new limits
+            if (hexInput.value.length > MAX_HEX_LENGTH) {
+                hexInput.value = hexInput.value.substring(0, MAX_HEX_LENGTH);
+            }
+            if (textInput.value.length > MAX_TEXT_LENGTH) {
+                textInput.value = textInput.value.substring(0, MAX_TEXT_LENGTH);
+            }
+            
+            // Update capacity indicator
+            updateCapacityIndicator(hexInput.value.length, true);
+        }
+
+        // Update capacity indicator
+        function updateCapacityIndicator(length, isHex = true) {
+            const maxLength = isHex ? MAX_HEX_LENGTH : MAX_TEXT_LENGTH;
+            const percentageValue = (length / maxLength) * 100;
+            
+            // Update progress bar and percentage
+            progressBar.style.width = `${Math.min(percentageValue, 100)}%`;
+            percentage.textContent = `${Math.round(percentageValue)}%`;
+            currentLength.textContent = length;
+            
+            // Determine status and color
+            let color, icon, title, message;
+            
+            if (length === 0) {
+                color = 'bg-gray-400';
+                icon = 'fa-info-circle text-gray-600';
+                title = 'Siap digunakan';
+                message = 'Masukkan data untuk memulai konversi';
+                statusInfo.className = 'p-4 rounded-lg mb-4 bg-gray-100 transition-all duration-300';
+            } else if (percentageValue <= 75) {
+                color = 'bg-green-500';
+                icon = 'fa-check-circle text-green-600';
+                title = 'Kapasitas Aman';
+                message = 'Data masih dalam batas aman';
+                statusInfo.className = 'p-4 rounded-lg mb-4 bg-green-100 transition-all duration-300';
+            } else if (percentageValue <= 99) {
+                color = 'bg-orange-500';
+                icon = 'fa-exclamation-triangle text-orange-600';
+                title = 'Peringatan';
+                message = 'Mendekati batas maksimal kapasitas';
+                statusInfo.className = 'p-4 rounded-lg mb-4 bg-orange-100 transition-all duration-300';
+            } else {
+                color = 'bg-red-500';
+                icon = 'fa-times-circle text-red-600';
+                title = 'Melebihi Batas';
+                message = 'Data melebihi kapasitas maksimal';
+                statusInfo.className = 'p-4 rounded-lg mb-4 bg-red-100 transition-all duration-300';
+            }
+            
+            // Apply styles
+            progressBar.className = `h-4 rounded-full transition-all duration-500 ${color}`;
+            statusIcon.className = `fas ${icon} text-lg mr-3`;
+            statusTitle.textContent = title;
+            statusMessage.textContent = message;
+        }
+
+        // Validate hexadecimal
+        function isValidHex(hex) {
+            return /^[0-9A-Fa-f]*$/.test(hex);
+        }
+
+        // Convert hex to text
+        function hexToText(hex) {
+            if (!isValidHex(hex)) {
+                return '';
+            }
+            
+            // Truncate if exceeds max length
+            if (hex.length > MAX_HEX_LENGTH) {
+                hex = hex.substring(0, MAX_HEX_LENGTH);
+            }
+            
+            try {
+                let text = '';
+                for (let i = 0; i < hex.length; i += 2) {
+                    const byte = hex.substr(i, 2);
+                    if (byte) {
+                        const charCode = parseInt(byte, 16);
+                        // Only add printable characters
+                        if (charCode >= 32 && charCode <= 126) {
+                            text += String.fromCharCode(charCode);
+                        } else {
+                            text += '.'; // Replace non-printable with dot
+                        }
+                    }
+                }
+                return text.substring(0, MAX_TEXT_LENGTH);
+            } catch (error) {
+                console.error('Error converting hex to text:', error);
+                return '';
+            }
+        }
+
+        // Convert text to hex
+        function textToHex(text) {
+            // Truncate if exceeds max length
+            if (text.length > MAX_TEXT_LENGTH) {
+                text = text.substring(0, MAX_TEXT_LENGTH);
+            }
+            
+            try {
+                let hex = '';
+                for (let i = 0; i < text.length; i++) {
+                    hex += text.charCodeAt(i).toString(16).toUpperCase().padStart(2, '0');
+                }
+                return hex.substring(0, MAX_HEX_LENGTH);
+            } catch (error) {
+                console.error('Error converting text to hex:', error);
+                return '';
+            }
+        }
+
+        // Convert number to hex
+        function numberToHex(number) {
+            try {
+                const num = parseInt(number);
+                if (isNaN(num)) {
+                    return textToHex(number.toString());
+                }
+                return num.toString(16).toUpperCase().padStart(MAX_HEX_LENGTH, '0').substring(0, MAX_HEX_LENGTH);
+            } catch (error) {
+                console.error('Error converting number to hex:', error);
+                return textToHex(number.toString());
+            }
+        }
+
+        // Realtime conversion from hex to text
+        function convertHexToTextRealtime() {
+            const currentHex = hexInput.value.replace(/\s/g, '');
+            
+            // Only convert if value actually changed
+            if (currentHex === lastHexValue) return;
+            
+            lastHexValue = currentHex;
+            
+            if (currentHex) {
+                const result = hexToText(currentHex);
+                textInput.value = result;
+                lastTextValue = result;
+                updateCapacityIndicator(currentHex.length, true);
+            } else {
+                textInput.value = '';
+                lastTextValue = '';
+                updateCapacityIndicator(0, true);
+            }
+        }
+
+        // Realtime conversion from text to hex
+        function convertTextToHexRealtime() {
+            const currentText = textInput.value;
+            
+            // Only convert if value actually changed
+            if (currentText === lastTextValue) return;
+            
+            lastTextValue = currentText;
+            
+            if (currentText) {
+                // Check if input is a number
+                if (/^\d+$/.test(currentText)) {
+                    const result = numberToHex(currentText);
+                    hexInput.value = result;
+                    lastHexValue = result;
+                    updateCapacityIndicator(result.length, true);
+                } else {
+                    const result = textToHex(currentText);
+                    hexInput.value = result;
+                    lastHexValue = result;
+                    updateCapacityIndicator(result.length, true);
+                }
+            } else {
+                hexInput.value = '';
+                lastHexValue = '';
+                updateCapacityIndicator(0, false);
+            }
+        }
+
+        // Event Listeners for configuration
+        byteSlider.addEventListener('input', (e) => {
+            updateByteConfiguration(e.target.value);
+        });
+
+        byteInput.addEventListener('input', (e) => {
+            let value = parseInt(e.target.value);
+            if (isNaN(value) || value < 1) value = 1;
+            if (value > 64) value = 64;
+            updateByteConfiguration(value);
+        });
+
+        bytePresets.forEach(btn => {
+            btn.addEventListener('click', () => {
+                updateByteConfiguration(btn.dataset.bytes);
+            });
+        });
+
+        // Event Listeners for realtime conversion
+        hexInput.addEventListener('input', () => {
+            if (hexInput.value.length > MAX_HEX_LENGTH) {
+                hexInput.value = hexInput.value.substring(0, MAX_HEX_LENGTH);
+            }
+            convertHexToTextRealtime();
+        });
+
+        textInput.addEventListener('input', () => {
+            if (textInput.value.length > MAX_TEXT_LENGTH) {
+                textInput.value = textInput.value.substring(0, MAX_TEXT_LENGTH);
+            }
+            convertTextToHexRealtime();
+        });
+
+        // Event Listeners for manual conversion
+        hexToTextBtn.addEventListener('click', () => {
+            const hex = hexInput.value.replace(/\s/g, '');
+            if (hex) {
+                const result = hexToText(hex);
+                textInput.value = result;
+                lastTextValue = result;
+                updateCapacityIndicator(hex.length, true);
+            }
+        });
+
+        textToHexBtn.addEventListener('click', () => {
+            const text = textInput.value;
+            if (text) {
+                // Check if input is a number
+                if (/^\d+$/.test(text)) {
+                    const result = numberToHex(text);
+                    hexInput.value = result;
+                    lastHexValue = result;
+                    updateCapacityIndicator(result.length, true);
+                } else {
+                    const result = textToHex(text);
+                    hexInput.value = result;
+                    lastHexValue = result;
+                    updateCapacityIndicator(result.length, true);
+                }
+            }
+        });
+
+        swapConversionBtn.addEventListener('click', () => {
+            const hexValue = hexInput.value;
+            const textValue = textInput.value;
+            
+            hexInput.value = textValue;
+            textInput.value = hexValue;
+            
+            lastHexValue = textValue;
+            lastTextValue = hexValue;
+            
+            updateCapacityIndicator(textValue.length, false);
+        });
+
+        clearHexBtn.addEventListener('click', () => {
+            hexInput.value = '';
+            textInput.value = '';
+            lastHexValue = '';
+            lastTextValue = '';
+            updateCapacityIndicator(0, true);
+        });
+
+        clearTextBtn.addEventListener('click', () => {
+            textInput.value = '';
+            hexInput.value = '';
+            lastTextValue = '';
+            lastHexValue = '';
+            updateCapacityIndicator(0, false);
+        });
+
+        pasteHexBtn.addEventListener('click', async () => {
+            try {
+                const text = await navigator.clipboard.readText();
+                hexInput.value = text;
+                convertHexToTextRealtime();
+            } catch (err) {
+                alert('Tidak dapat mengakses clipboard');
+            }
+        });
+
+        pasteTextBtn.addEventListener('click', async () => {
+            try {
+                const text = await navigator.clipboard.readText();
+                textInput.value = text;
+                convertTextToHexRealtime();
+            } catch (err) {
+                alert('Tidak dapat mengakses clipboard');
+            }
+        });
+
+        // Additional event listeners for better realtime experience
+        hexInput.addEventListener('keyup', convertHexToTextRealtime);
+        textInput.addEventListener('keyup', convertTextToHexRealtime);
+        
+        hexInput.addEventListener('change', convertHexToTextRealtime);
+        textInput.addEventListener('change', convertTextToHexRealtime);
+
+        // Initialize
+        updateByteConfiguration(16);
+        updateCapacityIndicator(0, true);
+
+        // Test function to verify realtime conversion is working
+        console.log('Hex Converter initialized successfully');
+        console.log('Try typing "Hello" in the text field or "48656C6C6F" in the hex field');
+    </script>
+</body>
+</html>
